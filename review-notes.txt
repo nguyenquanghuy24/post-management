@@ -1,0 +1,37 @@
+
+1. API (Bắt buộc sửa)
+- validate dữ liệu ở phía server: Hiện mới validate ở form, các route POST /api/posts, PUT /api/posts/[id], PATCH /api/posts/[id]/status, POST /api/posts/bulk-delete chưa kiểm tra dữ liệu đầu vào.
+  + Tách Zod schema ra file dùng chung (VD: src/lib/validators/post.ts) để validate cả client lẫn server.
+  + Kiểm tra id hợp lệ (trả 400 nếu sai), kiểm tra trùng slug, URL ảnh chỉ nhận http:// hoặc https://.
+  + Bọc try/catch đầy đủ ở các route (đặc biệt bulk-delete và status).
+- Tránh ghi đè file JSON: Thêm hàng đợi ghi tuần tự (queue/lock) trong src/lib/posts.ts để tránh mất dữ liệu khi bấm đổi 2 nút Switch liên tiếp.
+
+2. fe, logic & UX (Bắt buộc sửa)
+- Đưa nút "Thêm mới" ra ngoài bảng: Hiện nút nằm trong toolbar của bảng nên khi lọc ra rỗng hoặc xóa hết bài sẽ mất luôn nút thêm mới.
+- Xử lý lỗi & trạng thái khi Lưu / Xóa (posts-manager.tsx, post-form.tsx):
+  + Bọc try/catch và hiện toast báo lỗi khi lưu hoặc xóa thất bại (hiện lưu lỗi bị im lặng).
+  + Thêm trạng thái loading cho nút Xóa trong modal xác nhận để tránh bấm đúp.
+- Đồng bộ state & MantineReactTable:
+  + Dùng AbortController khi fetch danh sách để tránh request cũ ghi đè request mới lúc gõ search/đổi bộ lọc.
+  + Sửa lỗi gọi API 2 lần khi xóa hết bài ở trang cuối (vừa lùi pageIndex vừa gọi trực tiếp loadPosts()).
+  + Đồng bộ lại danh sách và total khi đang lọc theo Trạng thái mà gạt Switch.
+  + Tắt search/filter/sort mặc định của MantineReactTable (đang chạy client-side trên 10 dòng hiện tại, lệch với phân trang server) hoặc chuyển sang xử lý server-side.
+  + Hiển thị thêm cột "Loại bài viết" trên bảng cho khớp với bộ lọc ở trên.
+- Chỉnh lại PostForm:
+  + Dùng Controller thay form.watch() để xử lý hết cảnh báo ESLint của React Compiler.
+  + Thêm allowDeselect={false} cho Select loại bài viết và allowDecimal={false} cho NumberInput.
+  + Sửa ngày mặc định publishedAt theo giờ địa phương thay vì new Date().toISOString() (tránh bị lệch 1 ngày vào buổi sáng giờ VN).
+
+3. format code
+- format lại toàn bộ code: Cài và chạy Prettier. Hiện nhiều file (posts-manager.tsx, post-form.tsx, posts/[id]/page.tsx) bị dồn nhiều câu lệnh/JSX trên 1 dòng rất khó đọc.
+- Tách gọn module: Tách PostsManager thành custom hook (usePosts), API service và các component nhỏ; dùng lại POST_CATEGORIES trong src/types/post.ts thay vì viết cứng lặp lại nhiều nơi.
+- Dọn rác project:
+  + Chọn 1 package manager duy nhất (xóa yarn.lock nếu dùng npm).
+  + Gỡ các package cài nhưng không dùng trong package.json (lucide-react, @mantine/dates, dayjs, clsx).
+  + Xóa file template thừa (src/app/page.module.css, public/*.svg).
+  + Viết lại README.md (mô tả dự án, cách chạy, danh sách API).
+
+4. làm thêm
+- Tự động tạo slug từ tiêu đề và xem trước ảnh thumbnail trong form.
+- Hoàn thiện trang chi tiết /posts/[id] dùng component Mantine đồng bộ, thêm generateMetadata, thay ảnh mẫu độ phân giải cao hơn (hiện ?w=160 phóng to bị mờ).
+- Thêm rel="noopener noreferrer" cho link target="_blank" và aria-label cho các nút icon.
