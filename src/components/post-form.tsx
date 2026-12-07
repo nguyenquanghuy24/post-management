@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect } from "react";
+/* eslint-disable react-hooks/refs -- the register callback runs on input, not during render. */
+
+import { useEffect, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
   Group,
+  Image as MantineImage,
   NumberInput,
+  Paper,
   Select,
   Stack,
   Switch,
+  Text,
   TextInput,
   Textarea,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { POST_CATEGORIES, type Post } from "@/types/post";
 
@@ -58,6 +63,18 @@ function getDefaultValues(): PostFormValues {
   };
 }
 
+function createSlug(title: string) {
+  return title
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function PostForm({
   initialValues,
   onSubmit,
@@ -67,12 +84,23 @@ export function PostForm({
   onSubmit: (values: PostFormValues) => Promise<void>;
   onCancel: () => void;
 }) {
+  const slugManuallyEdited = useRef(false);
   const form = useForm<PostFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getDefaultValues(),
   });
+  const title = useWatch({ control: form.control, name: "title" });
+  const thumbnail = useWatch({ control: form.control, name: "thumbnail" });
 
   useEffect(() => {
+    if (!slugManuallyEdited.current) {
+      form.setValue("slug", createSlug(title ?? ""), { shouldValidate: true });
+    }
+  }, [form, title]);
+
+  useEffect(() => {
+    // Existing posts keep their saved slug until the user edits it explicitly.
+    slugManuallyEdited.current = Boolean(initialValues);
     form.reset(
       initialValues
         ? {
@@ -116,7 +144,11 @@ export function PostForm({
           label="Đường dẫn"
           withAsterisk
           leftSection="/"
-          {...form.register("slug")}
+          {...form.register("slug", {
+            onChange: () => {
+              slugManuallyEdited.current = true;
+            },
+          })}
           error={form.formState.errors.slug?.message}
         />
         <TextInput
@@ -125,6 +157,19 @@ export function PostForm({
           {...form.register("thumbnail")}
           error={form.formState.errors.thumbnail?.message}
         />
+        <Paper withBorder p="xs" radius="sm">
+          <Text size="sm" fw={600} mb="xs">
+            Xem trước thumbnail
+          </Text>
+          <MantineImage
+            src={thumbnail || null}
+            alt="Xem trước thumbnail bài viết"
+            h={160}
+            fit="contain"
+            radius="sm"
+            fallbackSrc="https://placehold.co/640x360/e8edf5/667085?text=Thumbnail"
+          />
+        </Paper>
         <Textarea
           label="Nội dung tóm tắt"
           withAsterisk

@@ -26,6 +26,7 @@ npm run build
 - Phân trang server-side, chọn nhiều dòng và ghim cột thao tác.
 - Thêm, sửa, bật/tắt trạng thái, xóa một hoặc nhiều bài viết.
 - Validate form bằng React Hook Form + Zod.
+- Tự động tạo slug từ tiêu đề và xem trước ảnh thumbnail.
 - Trang xem chi tiết tại `/posts/[id]`.
 
 ## API
