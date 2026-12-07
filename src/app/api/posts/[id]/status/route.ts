@@ -23,7 +23,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     }
     const parsedBody = statusInputSchema.safeParse(await request.json());
     if (!parsedBody.success) return validationError(parsedBody.error);
-    const post = await updatePost(id, { ...current, isActive: parsedBody.data.isActive });
+    const post = await updatePost(id, {
+      ...current,
+      isActive: parsedBody.data.isActive,
+    });
     return NextResponse.json(post);
   } catch (error) {
     return errorResponse(error, "Không thể cập nhật trạng thái bài viết.");

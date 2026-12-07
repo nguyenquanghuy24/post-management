@@ -2,18 +2,33 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Group, NumberInput, Select, Stack, Switch, TextInput, Textarea } from "@mantine/core";
+import {
+  Button,
+  Group,
+  NumberInput,
+  Select,
+  Stack,
+  Switch,
+  TextInput,
+  Textarea,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import type { Post } from "@/types/post";
+import { POST_CATEGORIES, type Post } from "@/types/post";
 
 const schema = z.object({
   thumbnail: z.string().url("Ảnh phải là một URL hợp lệ."),
   title: z.string().min(3, "Tiêu đề cần ít nhất 3 ký tự."),
-  slug: z.string().min(3, "Đường dẫn cần ít nhất 3 ký tự.").regex(/^[a-z0-9-]+$/, "Đường dẫn chỉ dùng chữ thường, số và dấu gạch ngang."),
+  slug: z
+    .string()
+    .min(3, "Đường dẫn cần ít nhất 3 ký tự.")
+    .regex(
+      /^[a-z0-9-]+$/,
+      "Đường dẫn chỉ dùng chữ thường, số và dấu gạch ngang.",
+    ),
   summary: z.string().min(10, "Nội dung tóm tắt cần ít nhất 10 ký tự."),
-  category: z.enum(["Tin tức", "Đánh giá", "Khuyến mãi"]),
+  category: z.enum(POST_CATEGORIES),
   order: z.number().int().min(0),
   publishedAt: z.string().min(1, "Vui lòng chọn ngày đăng."),
   author: z.string().min(2, "Vui lòng nhập người viết."),
@@ -30,7 +45,8 @@ function getLocalDate() {
 
 function getDefaultValues(): PostFormValues {
   return {
-    thumbnail: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=160&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=160&q=80",
     title: "",
     slug: "",
     summary: "",
@@ -42,21 +58,36 @@ function getDefaultValues(): PostFormValues {
   };
 }
 
-export function PostForm({ initialValues, onSubmit, onCancel }: { initialValues: Post | null; onSubmit: (values: PostFormValues) => Promise<void>; onCancel: () => void }) {
-  const form = useForm<PostFormValues>({ resolver: zodResolver(schema), defaultValues: getDefaultValues() });
+export function PostForm({
+  initialValues,
+  onSubmit,
+  onCancel,
+}: {
+  initialValues: Post | null;
+  onSubmit: (values: PostFormValues) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const form = useForm<PostFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getDefaultValues(),
+  });
 
   useEffect(() => {
-    form.reset(initialValues ? {
-      thumbnail: initialValues.thumbnail,
-      title: initialValues.title,
-      slug: initialValues.slug,
-      summary: initialValues.summary,
-      category: initialValues.category,
-      order: initialValues.order,
-      publishedAt: initialValues.publishedAt,
-      author: initialValues.author,
-      isActive: initialValues.isActive,
-    } : getDefaultValues());
+    form.reset(
+      initialValues
+        ? {
+            thumbnail: initialValues.thumbnail,
+            title: initialValues.title,
+            slug: initialValues.slug,
+            summary: initialValues.summary,
+            category: initialValues.category,
+            order: initialValues.order,
+            publishedAt: initialValues.publishedAt,
+            author: initialValues.author,
+            isActive: initialValues.isActive,
+          }
+        : getDefaultValues(),
+    );
   }, [form, initialValues]);
 
   const submit = async (values: PostFormValues) => {
@@ -64,30 +95,114 @@ export function PostForm({ initialValues, onSubmit, onCancel }: { initialValues:
       await onSubmit(values);
       form.reset(getDefaultValues());
     } catch (error) {
-      notifications.show({ title: "Lưu thất bại", message: error instanceof Error ? error.message : "Vui lòng thử lại.", color: "red" });
+      notifications.show({
+        title: "Lưu thất bại",
+        message: error instanceof Error ? error.message : "Vui lòng thử lại.",
+        color: "red",
+      });
     }
   };
 
   return (
     <form onSubmit={(event) => void form.handleSubmit(submit)(event)}>
       <Stack>
-        <TextInput label="Tiêu đề" withAsterisk {...form.register("title")} error={form.formState.errors.title?.message} />
-        <TextInput label="Đường dẫn" withAsterisk leftSection="/" {...form.register("slug")} error={form.formState.errors.slug?.message} />
-        <TextInput label="Ảnh thumbnail" withAsterisk {...form.register("thumbnail")} error={form.formState.errors.thumbnail?.message} />
-        <Textarea label="Nội dung tóm tắt" withAsterisk minRows={3} {...form.register("summary")} error={form.formState.errors.summary?.message} />
+        <TextInput
+          label="Tiêu đề"
+          withAsterisk
+          {...form.register("title")}
+          error={form.formState.errors.title?.message}
+        />
+        <TextInput
+          label="Đường dẫn"
+          withAsterisk
+          leftSection="/"
+          {...form.register("slug")}
+          error={form.formState.errors.slug?.message}
+        />
+        <TextInput
+          label="Ảnh thumbnail"
+          withAsterisk
+          {...form.register("thumbnail")}
+          error={form.formState.errors.thumbnail?.message}
+        />
+        <Textarea
+          label="Nội dung tóm tắt"
+          withAsterisk
+          minRows={3}
+          {...form.register("summary")}
+          error={form.formState.errors.summary?.message}
+        />
 
         <Group grow align="flex-start">
-          <Controller control={form.control} name="category" render={({ field, fieldState }) => <Select label="Loại bài viết" withAsterisk allowDeselect={false} value={field.value} onChange={(value) => field.onChange(value)} data={["Tin tức", "Đánh giá", "Khuyến mãi"]} error={fieldState.error?.message} />} />
-          <Controller control={form.control} name="order" render={({ field, fieldState }) => <NumberInput label="Thứ tự" min={0} allowDecimal={false} value={field.value} onChange={(value) => field.onChange(Number(value) || 0)} error={fieldState.error?.message} />} />
+          <Controller
+            control={form.control}
+            name="category"
+            render={({ field, fieldState }) => (
+              <Select
+                label="Loại bài viết"
+                withAsterisk
+                allowDeselect={false}
+                value={field.value}
+                onChange={(value) => field.onChange(value)}
+                data={POST_CATEGORIES.map((category) => ({
+                  value: category,
+                  label: category,
+                }))}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="order"
+            render={({ field, fieldState }) => (
+              <NumberInput
+                label="Thứ tự"
+                min={0}
+                allowDecimal={false}
+                value={field.value}
+                onChange={(value) => field.onChange(Number(value) || 0)}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
         </Group>
 
         <Group grow align="flex-start">
-          <TextInput label="Ngày đăng" type="date" withAsterisk {...form.register("publishedAt")} error={form.formState.errors.publishedAt?.message} />
-          <TextInput label="Người viết" withAsterisk {...form.register("author")} error={form.formState.errors.author?.message} />
+          <TextInput
+            label="Ngày đăng"
+            type="date"
+            withAsterisk
+            {...form.register("publishedAt")}
+            error={form.formState.errors.publishedAt?.message}
+          />
+          <TextInput
+            label="Người viết"
+            withAsterisk
+            {...form.register("author")}
+            error={form.formState.errors.author?.message}
+          />
         </Group>
 
-        <Controller control={form.control} name="isActive" render={({ field }) => <Switch label="Hoạt động" checked={field.value} onChange={(event) => field.onChange(event.currentTarget.checked)} />} />
-        <Group justify="flex-end" mt="sm"><Button type="button" variant="default" onClick={onCancel}>Hủy</Button><Button type="submit" loading={form.formState.isSubmitting}>Lưu bài viết</Button></Group>
+        <Controller
+          control={form.control}
+          name="isActive"
+          render={({ field }) => (
+            <Switch
+              label="Hoạt động"
+              checked={field.value}
+              onChange={(event) => field.onChange(event.currentTarget.checked)}
+            />
+          )}
+        />
+        <Group justify="flex-end" mt="sm">
+          <Button type="button" variant="default" onClick={onCancel}>
+            Hủy
+          </Button>
+          <Button type="submit" loading={form.formState.isSubmitting}>
+            Lưu bài viết
+          </Button>
+        </Group>
       </Stack>
     </form>
   );

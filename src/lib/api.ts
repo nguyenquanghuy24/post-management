@@ -21,7 +21,10 @@ export function validationError(error: z.ZodError) {
 
 export function errorResponse(error: unknown, message: string) {
   if (error instanceof ConflictError) {
-    return NextResponse.json({ error: { code: "CONFLICT", message: error.message } }, { status: 409 });
+    return NextResponse.json(
+      { error: { code: "CONFLICT", message: error.message } },
+      { status: 409 },
+    );
   }
   if (error instanceof SyntaxError) {
     return NextResponse.json(
@@ -30,5 +33,8 @@ export function errorResponse(error: unknown, message: string) {
     );
   }
   console.error(error);
-  return NextResponse.json({ error: { code: "INTERNAL_ERROR", message } }, { status: 500 });
+  return NextResponse.json(
+    { error: { code: "INTERNAL_ERROR", message } },
+    { status: 500 },
+  );
 }

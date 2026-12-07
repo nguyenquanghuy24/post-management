@@ -19,7 +19,10 @@ export async function GET(_request: NextRequest, { params }: Params) {
     const post = await getPost(id);
     return post
       ? NextResponse.json(post)
-      : NextResponse.json({ error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } }, { status: 404 });
+      : NextResponse.json(
+          { error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } },
+          { status: 404 },
+        );
   } catch (error) {
     return errorResponse(error, "Không thể tải bài viết.");
   }
@@ -34,7 +37,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
     const post = await updatePost(id, parsedBody.data);
     return post
       ? NextResponse.json(post)
-      : NextResponse.json({ error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } }, { status: 404 });
+      : NextResponse.json(
+          { error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } },
+          { status: 404 },
+        );
   } catch (error) {
     return errorResponse(error, "Không thể cập nhật bài viết.");
   }
@@ -47,7 +53,10 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
     const deleted = await deletePosts([id]);
     return deleted
       ? NextResponse.json({ ok: true })
-      : NextResponse.json({ error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } }, { status: 404 });
+      : NextResponse.json(
+          { error: { code: "NOT_FOUND", message: "Không tìm thấy bài viết." } },
+          { status: 404 },
+        );
   } catch (error) {
     return errorResponse(error, "Không thể xóa bài viết.");
   }

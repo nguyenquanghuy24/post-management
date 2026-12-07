@@ -13,12 +13,21 @@ export async function readPosts(): Promise<Post[]> {
 
 async function writePosts(posts: Post[]) {
   const temporaryPath = dataPath + ".tmp";
-  await fs.writeFile(temporaryPath, JSON.stringify(posts, null, 2) + "\n", "utf8");
+  await fs.writeFile(
+    temporaryPath,
+    JSON.stringify(posts, null, 2) + "\n",
+    "utf8",
+  );
   try {
     await fs.rename(temporaryPath, dataPath);
   } catch (error) {
     // Windows does not replace an existing destination with rename().
-    if (error && typeof error === "object" && "code" in error && ["EEXIST", "EPERM", "ENOTEMPTY"].includes(String(error.code))) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      ["EEXIST", "EPERM", "ENOTEMPTY"].includes(String(error.code))
+    ) {
       await fs.rm(dataPath, { force: true });
       await fs.rename(temporaryPath, dataPath);
     } else {
@@ -44,7 +53,9 @@ export async function getPost(id: number) {
 export async function createPost(input: PostInput): Promise<Post> {
   return withWriteLock(async () => {
     const posts = await readPosts();
-    if (posts.some((item) => item.slug.toLowerCase() === input.slug.toLowerCase())) {
+    if (
+      posts.some((item) => item.slug.toLowerCase() === input.slug.toLowerCase())
+    ) {
       throw new ConflictError("Slug đã tồn tại.");
     }
     const post: Post = {
@@ -58,12 +69,21 @@ export async function createPost(input: PostInput): Promise<Post> {
   });
 }
 
-export async function updatePost(id: number, input: PostInput): Promise<Post | undefined> {
+export async function updatePost(
+  id: number,
+  input: PostInput,
+): Promise<Post | undefined> {
   return withWriteLock(async () => {
     const posts = await readPosts();
     const index = posts.findIndex((post) => post.id === id);
     if (index === -1) return undefined;
-    if (posts.some((item, itemIndex) => itemIndex !== index && item.slug.toLowerCase() === input.slug.toLowerCase())) {
+    if (
+      posts.some(
+        (item, itemIndex) =>
+          itemIndex !== index &&
+          item.slug.toLowerCase() === input.slug.toLowerCase(),
+      )
+    ) {
       throw new ConflictError("Slug đã tồn tại.");
     }
     const updated = { ...posts[index], ...input, id };

@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Post management
 
-## Getting Started
+Màn hình quản lý bài viết được xây dựng với Next.js App Router, TypeScript, Mantine và Mantine React Table. Dữ liệu hiện được lưu trong `data/posts.json` để phục vụ việc học và demo CRUD.
 
-First, run the development server:
+## Chạy dự án
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Các lệnh kiểm tra:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run format:check
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Chức năng
 
-To learn more about Next.js, take a look at the following resources:
+- Tìm kiếm có debounce và lọc theo trạng thái/loại bài viết.
+- Phân trang server-side, chọn nhiều dòng và ghim cột thao tác.
+- Thêm, sửa, bật/tắt trạng thái, xóa một hoặc nhiều bài viết.
+- Validate form bằng React Hook Form + Zod.
+- Trang xem chi tiết tại `/posts/[id]`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Method   | Endpoint                                          | Mô tả                                      |
+| -------- | ------------------------------------------------- | ------------------------------------------ |
+| `GET`    | `/api/posts?q=&status=&category=&page=&pageSize=` | Tìm kiếm, lọc và phân trang                |
+| `POST`   | `/api/posts`                                      | Tạo bài viết                               |
+| `GET`    | `/api/posts/[id]`                                 | Lấy một bài viết                           |
+| `PUT`    | `/api/posts/[id]`                                 | Cập nhật bài viết                          |
+| `PATCH`  | `/api/posts/[id]/status`                          | Bật/tắt trạng thái                         |
+| `DELETE` | `/api/posts/[id]`                                 | Xóa một bài viết                           |
+| `POST`   | `/api/posts/bulk-delete`                          | Xóa nhiều bài viết với `{ "ids": [1, 2] }` |
 
-## Deploy on Vercel
+## Cấu trúc chính
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/components/posts-manager.tsx`: giao diện màn quản lý.
+- `src/components/post-form.tsx`: form thêm/sửa.
+- `src/hooks/use-posts.ts`: state và thao tác dữ liệu phía client.
+- `src/lib/posts-client.ts`: service gọi API phía client.
+- `src/lib/posts.ts`: đọc/ghi file JSON phía server.
+- `src/lib/validators/post.ts`: schema validate dùng chung.
+- `src/app/api/posts`: API route handlers.
