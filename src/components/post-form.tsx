@@ -33,6 +33,7 @@ const schema = z.object({
       "Đường dẫn chỉ dùng chữ thường, số và dấu gạch ngang.",
     ),
   summary: z.string().min(10, "Nội dung tóm tắt cần ít nhất 10 ký tự."),
+  content: z.string().min(10, "Nội dung bài viết cần ít nhất 10 ký tự."),
   category: z.enum(POST_CATEGORIES),
   order: z.number().int().min(0),
   publishedAt: z.string().min(1, "Vui lòng chọn ngày đăng."),
@@ -51,10 +52,11 @@ function getLocalDate() {
 function getDefaultValues(): PostFormValues {
   return {
     thumbnail:
-      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=160&q=80",
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&q=85",
     title: "",
     slug: "",
     summary: "",
+    content: "",
     category: "Tin tức",
     order: 1,
     publishedAt: getLocalDate(),
@@ -108,6 +110,7 @@ export function PostForm({
             title: initialValues.title,
             slug: initialValues.slug,
             summary: initialValues.summary,
+            content: initialValues.content,
             category: initialValues.category,
             order: initialValues.order,
             publishedAt: initialValues.publishedAt,
@@ -176,6 +179,13 @@ export function PostForm({
           minRows={3}
           {...form.register("summary")}
           error={form.formState.errors.summary?.message}
+        />
+        <Textarea
+          label="Nội dung bài viết"
+          withAsterisk
+          minRows={8}
+          {...form.register("content")}
+          error={form.formState.errors.content?.message}
         />
 
         <Group grow align="flex-start">

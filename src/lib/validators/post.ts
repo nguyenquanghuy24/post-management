@@ -20,6 +20,7 @@ export const postInputSchema = z.object({
     .max(200)
     .regex(/^[a-z0-9-]+$/),
   summary: z.string().trim().min(10).max(2000),
+  content: z.string().trim().min(10).max(50_000),
   category: z.enum(POST_CATEGORIES),
   order: z.number().int().min(0).max(1_000_000),
   publishedAt: z

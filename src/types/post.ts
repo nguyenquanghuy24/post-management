@@ -7,6 +7,7 @@ export interface Post {
   title: string;
   slug: string;
   summary: string;
+  content: string;
   category: PostCategory;
   order: number;
   publishedAt: string;
